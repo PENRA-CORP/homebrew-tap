@@ -1,0 +1,47 @@
+name: audit-mac-plus
+
+# Vérifie le cask sur un vrai Mac : style, audit en ligne (dont la signature et
+# la notarisation Apple), puis installation et désinstallation complètes.
+on:
+  push:
+    paths: ["Casks/mac-plus.rb", ".github/workflows/audit-mac-plus.yml"]
+  pull_request:
+    paths: ["Casks/mac-plus.rb"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_FROM_API: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Branche le tap sur ce checkout
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/penra-corp/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+
+      - name: brew style
+        run: brew style --cask penra-corp/tap/mac-plus
+
+      - name: brew audit (en ligne + signature)
+        run: brew audit --cask --online --signing --strict penra-corp/tap/mac-plus
+
+      - name: Installation
+        run: brew install --cask penra-corp/tap/mac-plus
+
+      - name: L'app est en place et acceptée par Gatekeeper
+        run: |
+          test -d "/Applications/MAC +.app"
+          codesign --verify --deep --strict --verbose=2 "/Applications/MAC +.app"
+          spctl --assess --type execute --verbose=4 "/Applications/MAC +.app"
+
+      - name: Désinstallation
+        run: brew uninstall --cask --zap penra-corp/tap/mac-plus
