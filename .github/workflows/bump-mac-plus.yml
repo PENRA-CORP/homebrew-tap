@@ -1,0 +1,39 @@
+name: bump-mac-plus
+
+# Suit la version publiée sur macplus.pro (version.json) : dès qu'elle change, réécrit
+# `version` et `sha256` dans Casks/mac-plus.rb et pousse sur la branche par défaut.
+# Aucun secret nécessaire (le DMG est public, le push utilise GITHUB_TOKEN).
+on:
+  schedule:
+    - cron: "17 */2 * * *" # toutes les 2 h
+  workflow_dispatch:
+  repository_dispatch:
+    types: [mac-plus-released]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-mac-plus
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare le DMG publié au cask
+        id: bump
+        run: bash .github/scripts/bump-mac-plus.sh
+
+      - name: Commit + push
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/mac-plus.rb
+          git commit -m "mac-plus ${VERSION}"
+          git push
