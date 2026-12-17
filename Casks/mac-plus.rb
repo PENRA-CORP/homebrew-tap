@@ -27,7 +27,7 @@ cask "mac-plus" do
   # L'app se met à jour toute seule (Sparkle à partir de la 1.1, son propre
   # module avant) : `brew upgrade` la laisse faire, sauf avec --greedy.
   auto_updates true
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura # macOS 13 ou plus récent
 
   app "MAC +.app"
 
