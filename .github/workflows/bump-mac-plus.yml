@@ -23,6 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 7-Zip récent : les DMG de Mac+ sont en APFS, que p7zip 16 (préinstallé) ne lit pas.
+      - name: Installe 7-Zip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq 7zip
+
       - name: Compare le DMG publié au cask
         id: bump
         run: bash .github/scripts/bump-mac-plus.sh

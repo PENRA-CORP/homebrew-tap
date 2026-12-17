@@ -8,8 +8,8 @@
 # L'URL est versionnée et immuable (/download/MAC-Plus-<version>.dmg) : pas de
 # « SHA256 mismatch » entre une publication et le passage du workflow.
 cask "mac-plus" do
-  version "1.0.0"
-  sha256 "7bbb542199d1cc3a411cb6da0b6cc684d8af5bf5ec7e43cb44581943fcad920f"
+  version "1.3.1"
+  sha256 "65ecc9cf61096a1e6467d0c4134c745c0b40a8d2595d163e39343ffec05dc47c"
 
   url "https://macplus.pro/download/MAC-Plus-#{version}.dmg"
   name "MAC +"
